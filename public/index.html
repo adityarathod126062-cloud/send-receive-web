@@ -6,24 +6,29 @@
 <meta name="description" content="Send a message and get a code. Share the code with someone so they can receive your message.">
 <title>Send & Receive</title>
 <style>
+  * {
+    box-sizing: border-box;
+  }
   body {
     font-family: Arial, sans-serif;
     background: #f2f4f7;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-top: 60px;
+    padding: 30px 15px;
+    margin: 0;
   }
   .card {
     background: white;
-    padding: 50px;
+    padding: 40px;
     border-radius: 20px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-    width: 500px;
+    width: 100%;
+    max-width: 500px;
     text-align: center;
   }
   h2 {
-    font-size: 32px;
+    font-size: 28px;
     margin-bottom: 25px;
   }
   .tabs {
@@ -32,11 +37,11 @@
   }
   .tab {
     flex: 1;
-    padding: 18px;
+    padding: 16px 8px;
     cursor: pointer;
     background: #e5e7eb;
     border: none;
-    font-size: 18px;
+    font-size: 16px;
   }
   .tab.active {
     background: #2563eb;
@@ -45,47 +50,55 @@
   .tab:first-child { border-radius: 12px 0 0 12px; }
   .tab:last-child { border-radius: 0 12px 12px 0; }
   textarea, input {
-    width: 92%;
-    padding: 18px;
+    width: 100%;
+    padding: 16px;
     border-radius: 10px;
     border: 2px solid #ccc;
     margin-bottom: 18px;
-    font-size: 20px;
+    font-size: 18px;
   }
-  textarea { resize: none; height: 140px; }
+  textarea { resize: none; height: 120px; }
   input#codeInput {
     text-align: center;
-    font-size: 28px;
+    font-size: 24px;
     letter-spacing: 6px;
   }
   button.action {
-    padding: 16px 40px;
+    width: 100%;
+    padding: 16px;
     border: none;
     background: #2563eb;
     color: white;
     border-radius: 10px;
     cursor: pointer;
-    font-size: 20px;
+    font-size: 18px;
   }
   button.action:hover { background: #1d4ed8; }
   .hidden { display: none; }
   .code-box {
-    font-size: 56px;
+    font-size: 48px;
     font-weight: bold;
     color: #2563eb;
     margin: 25px 0;
     letter-spacing: 8px;
+    word-break: break-all;
   }
   .result {
     margin-top: 25px;
-    padding: 22px;
+    padding: 20px;
     background: #f0f9ff;
     border-radius: 12px;
     text-align: left;
     word-wrap: break-word;
-    font-size: 20px;
+    font-size: 18px;
   }
-  .error { color: red; margin-top: 15px; font-size: 18px; }
+  .error { color: red; margin-top: 15px; font-size: 16px; }
+
+  @media (max-width: 400px) {
+    .card { padding: 25px 20px; }
+    h2 { font-size: 24px; }
+    .code-box { font-size: 36px; }
+  }
 </style>
 </head>
 <body>
