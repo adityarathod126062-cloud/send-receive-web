@@ -1,0 +1,12 @@
+{
+  "name": "send-receive-code",
+  "version": "1.0.0",
+  "description": "Send a message, get a 2-digit code; receiver enters code to get the message",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Send a message and get a code. Share the code with someone so they can receive your message.">
+<title>Send & Receive</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f2f4f7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 60px;
+  }
+  .card {
+    background: white;
+    padding: 50px;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    width: 500px;
+    text-align: center;
+  }
+  h2 {
+    font-size: 32px;
+    margin-bottom: 25px;
+  }
+  .tabs {
+    display: flex;
+    margin-bottom: 30px;
+  }
+  .tab {
+    flex: 1;
+    padding: 18px;
+    cursor: pointer;
+    background: #e5e7eb;
+    border: none;
+    font-size: 18px;
+  }
+  .tab.active {
+    background: #2563eb;
+    color: white;
+  }
+  .tab:first-child { border-radius: 12px 0 0 12px; }
+  .tab:last-child { border-radius: 0 12px 12px 0; }
+  textarea, input {
+    width: 92%;
+    padding: 18px;
+    border-radius: 10px;
+    border: 2px solid #ccc;
+    margin-bottom: 18px;
+    font-size: 20px;
+  }
+  textarea { resize: none; height: 140px; }
+  input#codeInput {
+    text-align: center;
+    font-size: 28px;
+    letter-spacing: 6px;
+  }
+  button.action {
+    padding: 16px 40px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 20px;
+  }
+  button.action:hover { background: #1d4ed8; }
+  .hidden { display: none; }
+  .code-box {
+    font-size: 56px;
+    font-weight: bold;
+    color: #2563eb;
+    margin: 25px 0;
+    letter-spacing: 8px;
+  }
+  .result {
+    margin-top: 25px;
+    padding: 22px;
+    background: #f0f9ff;
+    border-radius: 12px;
+    text-align: left;
+    word-wrap: break-word;
+    font-size: 20px;
+  }
+  .error { color: red; margin-top: 15px; font-size: 18px; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>📨 Send & Receive</h2>
+
+  <div class="tabs">
+    <button class="tab active" id="tabSend" onclick="showTab('send')">Sender</button>
+    <button class="tab" id="tabReceive" onclick="showTab('receive')">Receiver</button>
+  </div>
+
+  <!-- SENDER SIDE -->
+  <div id="sendSection">
+    <textarea id="messageInput" placeholder="Type your message here..."></textarea>
+    <br>
+    <button class="action" onclick="sendMessage()">Send</button>
+    <div id="sendResult"></div>
+  </div>
+
+  <!-- RECEIVER SIDE -->
+  <div id="receiveSection" class="hidden">
+    <input type="text" id="codeInput" placeholder="Enter 2-digit code" maxlength="2">
+    <br>
+    <button class="action" onclick="receiveMessage()">Get Message</button>
+    <div id="receiveResult"></div>
+  </div>
+</div>
+
+<script>
+function showTab(tab) {
+  document.getElementById("tabSend").classList.toggle("active", tab === "send");
+  document.getElementById("tabReceive").classList.toggle("active", tab === "receive");
+  document.getElementById("sendSection").classList.toggle("hidden", tab !== "send");
+  document.getElementById("receiveSection").classList.toggle("hidden", tab !== "receive");
+}
+
+async function sendMessage() {
+  const message = document.getElementById("messageInput").value;
+  const resultDiv = document.getElementById("sendResult");
+  resultDiv.innerHTML = "";
+
+  if (!message.trim()) {
+    resultDiv.innerHTML = '<p class="error">Please type a message first.</p>';
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      resultDiv.innerHTML = `<p class="error">${data.error}</p>`;
+      return;
+    }
+
+    resultDiv.innerHTML = `
+      <p>Share this code with the receiver:</p>
+      <div class="code-box">${data.code}</div>
+    `;
+    document.getElementById("messageInput").value = "";
+  } catch (err) {
+    resultDiv.innerHTML = '<p class="error">Something went wrong. Please try again.</p>';
+  }
+}
+
+async function receiveMessage() {
+  const code = document.getElementById("codeInput").value.trim();
+  const resultDiv = document.getElementById("receiveResult");
+  resultDiv.innerHTML = "";
+
+  if (!code) {
+    resultDiv.innerHTML = '<p class="error">Please enter a code first.</p>';
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/receive/${code}`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      resultDiv.innerHTML = `<p class="error">${data.error}</p>`;
+      return;
+    }
+
+    resultDiv.innerHTML = `<div class="result">${data.message}</div>`;
+    document.getElementById("codeInput").value = "";
+  } catch (err) {
+    resultDiv.innerHTML = '<p class="error">Something went wrong. Please try again.</p>';
+  }
+}
+</script>
+
+</body>
+</html>
